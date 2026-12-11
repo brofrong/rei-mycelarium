@@ -13,13 +13,9 @@ permissions:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest # the app is macOS-only (winit has no Linux backend enabled)
     steps:
       - uses: actions/checkout@v5
-      - name: Bevy system packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
