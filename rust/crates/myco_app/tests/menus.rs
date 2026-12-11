@@ -16,13 +16,23 @@ use std::path::{Path, PathBuf};
 const GW: f64 = 1920.0;
 const GH: f64 = 1200.0;
 
+const LOCALIZATION_CSV: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../build/assets/localization.csv"
+);
+
 fn locale() -> Locale {
-    let p = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../build/assets/localization.csv"
-    );
-    let csv = std::fs::read_to_string(p).unwrap_or_default();
+    let csv = std::fs::read_to_string(LOCALIZATION_CSV).unwrap_or_default();
     Locale::init(&csv, "en", "en", "US")
+}
+
+/// Tests that assert on translated text need the extracted game assets (not in git).
+fn no_localization() -> bool {
+    let missing = !Path::new(LOCALIZATION_CSV).exists();
+    if missing {
+        eprintln!("skipped: no build/assets");
+    }
+    missing
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
@@ -130,6 +140,9 @@ fn title_item(sim: &Sim, item: &str) -> R {
 /// load screen neither loads nor breaks anything; a good slot next to it still loads.
 #[test]
 fn corrupt_slot_listed_not_loadable() {
+    if no_localization() {
+        return;
+    }
     let dir = temp_dir("corrupt");
     write_game(&dir, 0, "Good");
     write_game(&dir, 1, "Broken");
@@ -260,6 +273,9 @@ fn new_game_flow_binds_slot_and_name() {
 /// An empty name becomes "Mycelium N"; Escape backs out of naming, then of the slots.
 #[test]
 fn empty_name_defaults_and_escape_backs_out() {
+    if no_localization() {
+        return;
+    }
     let dir = temp_dir("names");
     let mut sim = title(&dir);
     let mut m = Menus::new(Some(dir.clone()));
@@ -300,6 +316,9 @@ fn empty_name_defaults_and_escape_backs_out() {
 /// "main menu" saves the game and asks for a restart; Quit asks to end the game.
 #[test]
 fn settings_and_pause_items() {
+    if no_localization() {
+        return;
+    }
     let dir = temp_dir("pause");
     let mut sim = title(&dir);
     let mut m = Menus::new(Some(dir.clone()));
@@ -511,6 +530,9 @@ fn window_close_and_cmd_esc_save() {
 /// Credits open from the title and any click closes them.
 #[test]
 fn credits_open_and_close() {
+    if no_localization() {
+        return;
+    }
     let dir = temp_dir("credits");
     let mut sim = title(&dir);
     let mut m = Menus::new(Some(dir.clone()));
